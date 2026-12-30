@@ -4,7 +4,7 @@
 	templates), set as the Web preset's custom HTML shell. The shell owns
 	music playback across rounds. The title has a description for search
 	results. The loading screen shows the boot splash picture
-	(game/splash/splash.png) with a rounded rainbow progress bar just under it,
+	(game/splash/splash.png) with a yellow and orange striped progress bar under it,
 	not a thin bar near the bottom edge. And where a browser lacks something the
 	game needs, the notice is styled like the game's pink UI and says in plain
 	words what to do. Godot 4 has no WebGL1
@@ -105,6 +105,7 @@ body {
 }
 
 #status-progress {
+	--stripes: repeating-linear-gradient(-45deg, #ffd21f 0 0.6rem, #ff9a1f 0.6rem 1.2rem) 0 0 / 1.7rem 100%;
 	-webkit-appearance: none;
 	appearance: none;
 	width: min(22rem, 70%);
@@ -121,17 +122,16 @@ body {
 }
 
 #status-progress::-webkit-progress-value {
-	background: linear-gradient(90deg, #ed3366, #ff9a1f, #ffd21f, #6ccf3a, #3d8bff, #a35cff);
+	background: var(--stripes);
 }
 
 #status-progress::-moz-progress-bar {
-	background: linear-gradient(90deg, #ed3366, #ff9a1f, #ffd21f, #6ccf3a, #3d8bff, #a35cff);
+	background: var(--stripes);
 }
 
 #status-progress:indeterminate,
 #status-progress:indeterminate::-webkit-progress-bar {
-	background: repeating-linear-gradient(-45deg, #ffd21f 0 0.6rem, #ff9a1f 0.6rem 1.2rem);
-	background-size: 1.7rem 100%;
+	background: var(--stripes);
 	animation: status-stripes 0.6s linear infinite;
 }
 
@@ -190,7 +190,7 @@ body {
 
 		<div id="status">
 			<img id="status-splash" class="show-image--true fullsize--false use-filter--true" src="index.png" alt="">
-			<progress id="status-progress" aria-label="Loading Cartful"></progress>
+			<progress id="status-progress" value="0" aria-label="Loading Cartful"></progress>
 			<div id="status-stage" role="status">Loading Cartful…<br>Stuck? Tap ⋮ or ••• and choose Open in browser.</div>
 			<div id="status-notice"></div>
 		</div>
@@ -215,7 +215,7 @@ body {
 		</script>
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":5520044,"index.wasm":22065628},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":5523548,"index.wasm":22065628},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 const pageTitle = document.title;
@@ -378,11 +378,8 @@ function enableMusic() {
 				if (total > 0 && current >= total) {
 					setStatusMode('preparing');
 				} else if (current > 0 && total > 0) {
-					statusProgress.value = current;
 					statusProgress.max = total;
-				} else {
-					statusProgress.removeAttribute('value');
-					statusProgress.removeAttribute('max');
+					statusProgress.value = current;
 				}
 			},
 		}).then(() => {
